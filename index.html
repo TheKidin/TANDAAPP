@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Tanda de perfumes</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Newsreader:opsz,wght@6..72,500&display=swap">
+  <link rel="stylesheet" href="css/estilos.css">
+  <meta name="theme-color" content="#121211">
+  <link rel="icon" type="image/svg+xml" href="icono.svg">
+  <link rel="manifest" href="manifest.json">
+</head>
+<body>
+  <header>
+    <h1>Tanda de perfumes</h1>
+    <button id="salir" hidden>Salir</button>
+  </header>
+
+  <!-- Esqueleto inicial: se ve antes de que cargue el JavaScript -->
+  <main id="vista">
+    <div class="esq-linea esq-barra"></div>
+    <div class="tarjeta esq-tarjeta">
+      <div class="esq-textos">
+        <div class="esq-linea" style="width:55%"></div>
+        <div class="esq-linea" style="width:75%;height:10px"></div>
+      </div>
+      <div class="esq-pildora"></div>
+    </div>
+    <div class="tarjeta esq-tarjeta">
+      <div class="esq-textos">
+        <div class="esq-linea" style="width:55%"></div>
+        <div class="esq-linea" style="width:75%;height:10px"></div>
+      </div>
+      <div class="esq-pildora"></div>
+    </div>
+  </main>
+
+  <nav id="nav" hidden></nav>
+
+  <script>
+    // Red de seguridad: si la app no arranca (por ejemplo un import roto),
+    // avisa con el error en vez de quedarse en blanco.
+    window.appLista = false;
+    var errores = [];
+    window.addEventListener("error", function (e) {
+      console.error("Error global:", e.message, e.filename, e.lineno);
+      errores.push(e.message);
+    });
+    window.addEventListener("unhandledrejection", function (e) {
+      console.error("Promesa rechazada:", e.reason);
+      errores.push(String((e.reason && e.reason.message) || e.reason));
+    });
+    setTimeout(function () {
+      if (window.appLista) return;
+      var vista = document.getElementById("vista");
+      vista.innerHTML = '<div class="tarjeta pad"><h2>No se pudo cargar la app</h2><p class="error" id="fallo"></p><button class="primario" onclick="location.reload()">Reintentar</button></div>';
+      document.getElementById("fallo").textContent = errores[0] || "Tardó demasiado en iniciar.";
+    }, 12000);
+  </script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

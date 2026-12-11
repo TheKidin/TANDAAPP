@@ -1,15 +1,18 @@
 // Pantalla Rondas: calendario, quién pagó y recordatorios.
 import * as repoPersonas from "../api/personas.js";
 import * as repoPagos from "../api/pagos.js";
-import { calcularRondas, formatear, pozo, dinero } from "../logica/rondas.js";
+import { calcularRondas, formatear, pozo, dinero, etiquetaFrecuencia } from "../logica/rondas.js";
 import { enlaceWhatsApp } from "../logica/telefono.js";
 import { esc } from "../util.js";
 
-const TOPE = 3000;
+
 let abierta = null; // número de la ronda desplegada (se conserva al cambiar de pestaña)
+let tandaDeAbierta = null; // a qué tanda pertenece "abierta"
 
 export async function pantallaRondas(contenedor, tanda) {
-  const [personas, pagos] = await Promise.all([repoPersonas.listar(tanda.id), repoPagos.listar()]);
+    if (tandaDeAbierta !== tanda.id) { abierta = null; tandaDeAbierta = tanda.id; }
+  const personas = await repoPersonas.listar(tanda.id);
+  const pagos = await repoPagos.listar(personas.map((p) => p.id));
   const pagado = new Set(pagos.map((p) => `${p.persona_id}_${p.ronda}`));
   const rondas = calcularRondas(tanda, personas);
   const total = personas.length;
@@ -19,14 +22,14 @@ export async function pantallaRondas(contenedor, tanda) {
 
   // Mensaje para el grupo (sin número): lista a todos los que faltan.
   function recordatorioGrupo(r, faltan) {
-    const texto = `Hola, recordatorio de la tanda de perfumes. Ronda ${r.numero} (pago ${formatear(r.pago)}): ` +
+    const texto = `Hola, recordatorio de la tanda de "${tanda.nombre}". Ronda ${r.numero} (pago ${formatear(r.pago)}): ` +
       `falta la cuota de ${dinero(tanda.cuota)} de ${faltan.map((p) => p.nombre).join(", ")}.`;
     return "https://wa.me/?text=" + encodeURIComponent(texto);
   }
 
   // Mensaje personal: abre el chat directo de esa persona.
   function mensajePersona(p, r) {
-    return `Hola ${p.nombre}, te recuerdo la cuota de la tanda de perfumes: ${dinero(tanda.cuota)} ` +
+    return `Hola ${p.nombre}, te recuerdo la cuota de la tanda de "${tanda.nombre}": ${dinero(tanda.cuota)} ` +
       `de la ronda ${r.numero} (pago ${formatear(r.pago)}). ¡Gracias!`;
   }
 
@@ -77,8 +80,8 @@ export async function pantallaRondas(contenedor, tanda) {
     if (abierta === null) abierta = siguiente() + 1 || 1;
     const sig = siguiente();
     contenedor.innerHTML = `
-      <p class="tenue">${total} personas · ${dinero(tanda.cuota)} cada 15 y fin de mes · pozo de ${dinero(pozo(tanda, total))} por ronda</p>
-      ${pozo(tanda, total) > TOPE ? `<p class="aviso">El pozo pasa del tope de ${dinero(TOPE)} por ronda. Baja la cuota en Ajustes.</p>` : ""}
+      <p class="tenue">${total} personas · ${dinero(tanda.cuota)} ${etiquetaFrecuencia(tanda.frecuencia).cada} · pozo de ${dinero(pozo(tanda, total))} por ronda</p>
+      ${tanda.tope && pozo(tanda, total) > tanda.tope ? `<p class="aviso">El pozo pasa del tope de ${dinero(tanda.tope)} por ronda. Baja la cuota en Ajustes.</p>` : ""}
       <p class="error" id="error" role="alert"></p>
       ${rondas.map((r, i) => tarjeta(r, i === sig)).join("")}`;
   }

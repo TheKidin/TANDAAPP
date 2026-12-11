@@ -1,6 +1,6 @@
 // Pantalla Personas: lista, orden de turnos, teléfonos, agregar y quitar.
 import * as repo from "../api/personas.js";
-import { calcularRondas, formatear, dinero } from "../logica/rondas.js";
+import { calcularRondas, formatear, dinero, etiquetaFrecuencia } from "../logica/rondas.js";
 import { normalizarTelefono, formatoTelefono } from "../logica/telefono.js";
 import { validarNombre, LIMITES } from "../logica/validaciones.js";
 import { esc, confirmar, pedirTexto, notificar } from "../util.js";
@@ -10,7 +10,7 @@ export async function pantallaPersonas(contenedor, tanda) {
 
   function mensajeCalendario(rondas) {
     const lineas = rondas.map((r) => `${r.numero}. ${r.persona.nombre} - le toca ${formatear(r.pago)} (recibe ~${formatear(r.llegada)})`);
-    return "Tanda de perfumes: cuota de " + dinero(tanda.cuota) + " cada quincena (días 15 y último del mes). Turnos:\n" + lineas.join("\n");
+    return `Tanda de "${tanda.nombre}": cuota de ${dinero(tanda.cuota)} ${etiquetaFrecuencia(tanda.frecuencia).cada}. Turnos:\n` + lineas.join("\n");
   }
 
   async function pintar() {
@@ -27,7 +27,7 @@ export async function pantallaPersonas(contenedor, tanda) {
         <div class="fila">
           <span><span class="num">${i + 1}.</span> ${esc(r.persona.nombre)}<br>
             <span class="tenue">Le toca el ${formatear(r.pago)} · recibe ~${formatear(r.llegada)}</span><br>
-            <span class="tenue">${r.persona.telefono ? "Tel. " + formatoTelefono(r.persona.telefono) : "Sin teléfono"}</span></span>
+            <span class="tenue">${r.persona.telefono ? "Tel. " + esc(formatoTelefono(r.persona.telefono)) : "Sin teléfono"}</span></span>
           <span class="acciones">
             <button data-a="sube" data-i="${i}" aria-label="Subir a ${esc(r.persona.nombre)}" ${i === 0 ? "disabled" : ""}>↑</button>
             <button data-a="baja" data-i="${i}" aria-label="Bajar a ${esc(r.persona.nombre)}" ${i === personas.length - 1 ? "disabled" : ""}>↓</button>

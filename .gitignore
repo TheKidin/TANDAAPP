@@ -1,4 +1,10 @@
 src-tauri/target/
+dist/
 node_modules/
+*.jks
+*.keystore
+*.aab
+*.apk
+keystore.properties
 .DS_Store
 Thumbs.db

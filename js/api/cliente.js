@@ -86,3 +86,62 @@ export async function api(ruta, opciones = {}) {
   if (!res.ok) throw new Error(datos?.message || datos?.msg || "Error " + res.status);
   return datos;
 }
+
+
+// ---- Cuentas: registro, código del correo, recuperar contraseña, borrar cuenta ----
+
+function errorDe(res, porDefecto) {
+  if (res.status === 429) return new Error("Demasiados intentos. Espera unos minutos.");
+  if (res.status >= 500) return new Error("El servidor no respondió bien. Intenta de nuevo.");
+  return new Error(porDefecto);
+}
+
+async function enviarAuth(ruta, metodo, cuerpo, token) {
+  try {
+    return await peticion(ruta, { method: metodo, body: JSON.stringify(cuerpo), token });
+  } catch {
+    throw new Error("No hay conexión con el servidor.");
+  }
+}
+
+// Crea la cuenta. Con confirmación por correo activada, todavía no hay sesión: falta el código.
+export async function registrar(email, password) {
+  const { res, datos } = await enviarAuth("/auth/v1/signup", "POST", { email, password });
+  if (!res.ok) throw errorDe(res, "No se pudo crear la cuenta. Revisa los datos.");
+  if (datos?.access_token) {
+    guardar(datos);
+    return { sesion: true };
+  }
+  return { sesion: false };
+}
+
+// Confirma un código de 6 dígitos del correo. tipo: "signup" o "recovery".
+export async function verificarCodigo(email, token, tipo) {
+  const { res, datos } = await enviarAuth("/auth/v1/verify", "POST", { type: tipo, email, token });
+  if (!res.ok) throw errorDe(res, "El código no es válido o ya venció.");
+  guardar(datos);
+}
+
+export async function reenviarCodigo(email) {
+  const { res } = await enviarAuth("/auth/v1/resend", "POST", { type: "signup", email });
+  if (!res.ok) throw errorDe(res, "No se pudo reenviar el código.");
+}
+
+// Responde igual exista o no el correo, para no revelar quién tiene cuenta.
+export async function pedirRecuperacion(email) {
+  const { res } = await enviarAuth("/auth/v1/recover", "POST", { email });
+  if (res.status === 429 || res.status >= 500) throw errorDe(res, "");
+}
+
+export async function cambiarPassword(nueva) {
+  const { res } = await enviarAuth("/auth/v1/user", "PUT", { password: nueva }, sesion?.access_token);
+  if (!res.ok) throw errorDe(res, "No se pudo cambiar la contraseña. Puede ser igual a la anterior o no cumplir los requisitos.");
+}
+
+export const obtenerUsuario = () => api("/auth/v1/user");
+
+// Borra la cuenta y todos sus datos (la función de la base de datos hace el trabajo).
+export async function eliminarCuenta() {
+  await api("/rest/v1/rpc/eliminar_mi_cuenta", { method: "POST", body: "{}" });
+  guardar(null);
+}

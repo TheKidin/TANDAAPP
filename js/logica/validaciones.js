@@ -1,6 +1,6 @@
 // Validaciones de la app. La base de datos repite estas reglas (CHECK) como segunda barrera.
 
-export const LIMITES = { maxPersonas: 30, maxNombre: 60, maxCuota: 3000, maxEnvio: 60 };
+export const LIMITES = { maxPersonas: 30, maxNombre: 60, maxCuota: 1000000, maxTope: 100000000, maxEnvio: 60, maxTandas: 20, maxNombreTanda: 80 };
 
 // Limpia espacios y revisa largo, caracteres permitidos y que no esté repetido.
 export function validarNombre(texto, existentes = []) {
@@ -50,4 +50,58 @@ export function validarFecha(texto) {
     return { ok: false, mensaje: "La fecha debe estar entre hace un año y dentro de dos años." };
   }
   return { ok: true, valor: texto };
+}
+
+// Nombre de una tanda: parecido al de una persona, pero más largo y con algunos símbolos más.
+export function validarNombreTanda(texto, existentes = []) {
+  const nombre = String(texto ?? "").replace(/\s+/g, " ").trim();
+  if (!nombre) return { ok: false, mensaje: "Escribe un nombre para la tanda." };
+  if (nombre.length > LIMITES.maxNombreTanda) {
+    return { ok: false, mensaje: `El nombre no puede pasar de ${LIMITES.maxNombreTanda} caracteres.` };
+  }
+  if (!/^[\p{L}\p{M}\p{N}][\p{L}\p{M}\p{N} .,'’&()#/-]*$/u.test(nombre)) {
+    return { ok: false, mensaje: "Usa solo letras, números, espacios y signos comunes (. , - & ( ) #)." };
+  }
+  const igual = (a, b) => a.toLocaleLowerCase("es-MX") === b.toLocaleLowerCase("es-MX");
+  if (existentes.some((n) => igual(n, nombre))) {
+    return { ok: false, mensaje: "Ya tienes una tanda con ese nombre." };
+  }
+  return { ok: true, valor: nombre };
+}
+
+
+export function validarFrecuencia(valor) {
+  return ["semanal", "quincenal", "mensual"].includes(valor)
+    ? { ok: true, valor }
+    : { ok: false, mensaje: "Elige una frecuencia válida." };
+}
+
+// Tope del pozo por ronda: opcional. Vacío significa "sin tope".
+export function validarTope(valor) {
+  const texto = String(valor ?? "").trim();
+  if (!texto) return { ok: true, valor: null };
+  const n = Number(texto);
+  if (!Number.isInteger(n) || n < 1 || n > LIMITES.maxTope) {
+    return { ok: false, mensaje: `El tope debe ser un número entero entre 1 y ${LIMITES.maxTope}.` };
+  }
+  return { ok: true, valor: n };
+}
+
+export function validarCorreo(texto) {
+  const correo = String(texto ?? "").trim().toLowerCase();
+  if (correo.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(correo)) {
+    return { ok: false, mensaje: "Escribe un correo válido." };
+  }
+  return { ok: true, valor: correo };
+}
+
+// 10 a 72 caracteres (72 bytes es el límite del cifrado de contraseñas), con letras y números.
+export function validarPassword(texto) {
+  const p = String(texto ?? "");
+  if (p.length < 10) return { ok: false, mensaje: "La contraseña debe tener al menos 10 caracteres." };
+  if (new TextEncoder().encode(p).length > 72) {
+    return { ok: false, mensaje: "La contraseña es demasiado larga (máximo 72 caracteres)." };
+  }
+  if (!/[A-Za-z]/.test(p) || !/\d/.test(p)) return { ok: false, mensaje: "Usa al menos una letra y un número." };
+  return { ok: true, valor: p };
 }

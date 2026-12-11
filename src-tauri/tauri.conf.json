@@ -4,10 +4,10 @@
   "version": "0.1.0",
   "identifier": "com.braulio.tandaperfumes",
   "build": {
-    "frontendDist": "../tanda-perfumes",
+    "frontendDist": "../dist",
     "devUrl": "http://127.0.0.1:5500",
     "beforeDevCommand": "",
-    "beforeBuildCommand": ""
+    "beforeBuildCommand": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/preparar-dist.ps1"
   },
   "app": {
     "withGlobalTauri": true,
@@ -43,10 +43,13 @@
       "icons/128x128.png",
       "icons/128x128@2x.png",
       "icons/icon.icns",
-      "icons/icon.ico"
+      "icons/icon.ico",
+      "icons/icon.png"
     ],
     "android": {
-      "debugApplicationIdSuffix": ".debug"
+      "debugApplicationIdSuffix": ".debug",
+      "minSdkVersion": 24,
+      "versionCode": 1
     }
   }
 }

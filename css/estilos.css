@@ -463,3 +463,109 @@ a.btn-wa {
   font-size: 12px;
   color: var(--tenue);
 }
+
+
+/* Mis tandas */
+.fila-tanda {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.fila-tanda .tenue {
+  text-align: left;
+}
+
+.acciones-tanda {
+  flex-wrap: wrap;
+}
+
+.tarjeta.actual {
+  border-color: var(--dorado);
+}
+
+#actual {
+  margin: 0;
+}
+
+
+/* Formularios de acceso y cuenta */
+select {
+  width: 100%;
+  margin-top: 4px;
+  padding: 11px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--linea);
+  background: var(--tarjeta);
+  color: var(--texto);
+  font: inherit;
+}
+
+select:focus-visible {
+  outline: 2px solid var(--dorado);
+  outline-offset: 2px;
+}
+
+label.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--texto);
+  font-size: 14px;
+}
+
+label.check input {
+  width: auto;
+  margin: 0;
+}
+
+label.check a,
+.btn-texto {
+  color: var(--dorado);
+  font-weight: 700;
+}
+
+.btn-texto {
+  align-self: center;
+  padding: 9px 4px;
+}
+
+.enlaces {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+
+button.texto {
+  background: none;
+  border: 0;
+  padding: 6px 0;
+  color: var(--dorado);
+}
+
+.izq {
+  text-align: left;
+}
+
+/* Páginas sueltas: privacidad y eliminar cuenta */
+.pagina {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+  line-height: 1.6;
+}
+
+.pagina h1 {
+  margin-bottom: 4px;
+}
+
+.pagina h2 {
+  margin-top: 28px;
+}
+
+.pagina a {
+  color: var(--dorado);
+}

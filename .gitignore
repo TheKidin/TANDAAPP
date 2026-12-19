@@ -1,5 +1,6 @@
 src-tauri/target/
 dist/
+play-store/
 node_modules/
 *.jks
 *.keystore

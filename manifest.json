@@ -1,7 +1,7 @@
 {
-  "name": "Tanda de perfumes",
-  "short_name": "Tanda",
-  "description": "Control de turnos y pagos de tanda de perfumes",
+  "name": "Control de Tandas",
+  "short_name": "Tandas",
+  "description": "Control de turnos, pagos y CLABE para tus tandas",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

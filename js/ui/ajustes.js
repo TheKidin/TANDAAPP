@@ -34,7 +34,7 @@ export async function pantallaAjustes(contenedor, tanda) {
         <input id="inicio" type="date" value="${esc(tanda.inicio)}"></label>
       <label>Tope del pozo por ronda (opcional)
         <input id="tope" type="number" inputmode="numeric" min="1" max="${LIMITES.maxTope}" step="1" placeholder="Sin tope" value="${esc(tanda.tope ?? "")}"></label>
-      <label>Días que tarda en llegar el pedido
+      <label>Días para entrega (0 si es el mismo día)
         <input id="envio" type="number" inputmode="numeric" min="0" max="${LIMITES.maxEnvio}" step="1" value="${esc(tanda.dias_envio)}"></label>
     </div>
 

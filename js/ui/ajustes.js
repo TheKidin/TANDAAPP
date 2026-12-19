@@ -21,7 +21,7 @@ export async function pantallaAjustes(contenedor, tanda) {
   const codigo = tanda.codigo ?? "";
   const textoInvitacion =
     `Hola, te invito a mi tanda "${tanda.nombre}" (cuota ${dinero(tanda.cuota)} ${etiquetaFrecuencia(tanda.frecuencia).por}).\n` +
-    `Abre la app o entra a https://thekidin.github.io/TANDAAPP/ , ve a "Participo" y usa el código: ${codigo}`;
+    `Abre la app o entra a https://thekidin.github.io/TANDAAPP/ e ingresa el código: ${codigo}`;
 
   contenedor.innerHTML = `
     <div class="tarjeta pad">

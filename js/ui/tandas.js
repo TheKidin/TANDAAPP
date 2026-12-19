@@ -75,7 +75,6 @@ export async function pantallaTandas(contenedor, tanda, ctx) {
         notificar("Nombre actualizado");
         pintar();
       } else if (boton.dataset.a === "eliminar") {
-        if (ctx.tandas.length === 1) return notificar("Debe quedar al menos una tanda.");
         if (cuentas[t.id] > 0) {
           // Con gente registrada, hay que escribir el nombre exacto para confirmar.
           const texto = await pedirTexto({
@@ -93,8 +92,13 @@ export async function pantallaTandas(contenedor, tanda, ctx) {
         await repoTandas.eliminar(t.id);
         ctx.tandas.splice(ctx.tandas.indexOf(t), 1);
         notificar("Tanda eliminada");
-        if (t.id === tanda.id) ctx.seleccionar(ctx.tandas[0].id, "tandas");
-        else pintar();
+        if (!ctx.tandas.length) {
+          ctx.seleccionar(null);
+        } else if (t.id === tanda.id) {
+          ctx.seleccionar(ctx.tandas[0].id, "tandas");
+        } else {
+          pintar();
+        }
       }
     } catch (err) {
       notificar("No se pudo completar: " + err.message);

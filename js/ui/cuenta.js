@@ -26,6 +26,7 @@ export async function pantallaCuenta(contenedor, _tanda, ctx) {
   const totalTandas = ctx.tandas?.length ?? 0;
 
   contenedor.innerHTML = `
+    <button type="button" class="texto" id="cuenta-volver" style="margin-bottom:8px">← Volver</button>
     <div class="tarjeta pad">
       <div class="cuenta-perfil">
         <div class="avatar-grande" aria-hidden="true">${esc(inicial)}</div>
@@ -93,6 +94,10 @@ export async function pantallaCuenta(contenedor, _tanda, ctx) {
   };
 
   contenedor.onclick = async (e) => {
+    if (e.target.closest("#cuenta-volver")) {
+      ctx.volver();
+      return;
+    }
     if (e.target.closest("#cuenta-salir")) {
       ctx.salir();
       return;

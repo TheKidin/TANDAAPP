@@ -257,8 +257,8 @@ nav button {
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  padding: 10px 0;
-  font-size: 12px;
+  padding: 10px 2px;
+  font-size: 11px;
 }
 
 nav button[aria-current="page"] {
@@ -665,4 +665,80 @@ button.texto {
 .cuenta-datos .tenue {
   margin: 2px 0 0;
   text-align: left;
+}
+
+/* Resumen acumulado, CLABE y estados de depósito */
+.resumen-cabeza {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.monto-grande {
+  font: 500 28px/1.15 Newsreader, Georgia, serif;
+  color: var(--dorado);
+  font-variant-numeric: tabular-nums;
+}
+
+.resumen-meta {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.barra-progreso {
+  margin-top: 10px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--fondo);
+  border: 1px solid var(--linea);
+  overflow: hidden;
+}
+
+.barra-progreso-relleno {
+  height: 100%;
+  background: var(--dorado);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.caja-codigo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px dashed var(--dorado);
+  background: var(--fondo);
+}
+
+.codigo-valor,
+.clabe-numero {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  word-break: break-all;
+}
+
+.bloque-clabe {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--linea);
+}
+
+button.pago.reportado {
+  background: var(--dorado);
+  border-color: var(--dorado);
+  color: var(--sobre-dorado);
+}
+
+.chip.revision {
+  color: #e0b46b;
+  border-color: #e0b46b;
+}
+
+.aviso-inline {
+  font-size: 12px;
+  color: #e0b46b;
 }

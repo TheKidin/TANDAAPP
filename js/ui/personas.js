@@ -25,7 +25,7 @@ export async function pantallaPersonas(contenedor, tanda) {
       <p class="tenue">${personas.length} registradas · el orden de la lista es el orden de los turnos</p>
       <div class="tarjeta">${rondas.map((r, i) => `
         <div class="fila">
-          <span><span class="num">${i + 1}.</span> ${esc(r.persona.nombre)}<br>
+          <span><span class="num">${i + 1}.</span> ${esc(r.persona.nombre)}${r.persona.usuario_id ? ' <span class="chip ok">En la app</span>' : ""}<br>
             <span class="tenue">Le toca el ${formatear(r.pago)} · recibe ~${formatear(r.llegada)}</span><br>
             <span class="tenue">${r.persona.telefono ? "Tel. " + esc(formatoTelefono(r.persona.telefono)) : "Sin teléfono"}</span></span>
           <span class="acciones">

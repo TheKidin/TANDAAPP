@@ -16,6 +16,37 @@ export function inicialDe(texto) {
   return match ? match[0].toUpperCase() : "?";
 }
 
+// Da formato legible a una CLABE de 18 dígitos: "6381 8000 0123 4567 89".
+export function formatoClabe(clabe) {
+  const d = String(clabe ?? "").replace(/\D/g, "");
+  return d ? d.replace(/(.{4})/g, "$1 ").trim() : "";
+}
+
+// Copia un texto al portapapeles con respaldo para WebViews sin navigator.clipboard.
+export async function copiarTexto(texto, mensaje = "Copiado") {
+  const valor = String(texto ?? "");
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(valor);
+      notificar(mensaje);
+      return true;
+    }
+  } catch {
+    // Intenta respaldo clásico abajo.
+  }
+  const area = document.createElement("textarea");
+  area.value = valor;
+  area.setAttribute("readonly", "");
+  area.style.position = "fixed";
+  area.style.opacity = "0";
+  document.body.appendChild(area);
+  area.select();
+  const ok = document.execCommand("copy");
+  area.remove();
+  notificar(ok ? mensaje : "No se pudo copiar");
+  return ok;
+}
+
 // Esqueleto de carga: recuadros con brillo mientras llegan los datos.
 export function cargando(contenedor) {
   const tarjeta = `

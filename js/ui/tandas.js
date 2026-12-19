@@ -3,7 +3,7 @@ import * as repoTandas from "../api/tandas.js";
 import { contarPorTanda } from "../api/personas.js";
 import { aFecha, formatear, dinero, proximaQuincena, etiquetaFrecuencia } from "../logica/rondas.js";
 import { validarNombreTanda, LIMITES } from "../logica/validaciones.js";
-import { esc, confirmar, pedirTexto, notificar } from "../util.js";
+import { esc, confirmar, pedirTexto, notificar, copiarTexto } from "../util.js";
 
 export async function pantallaTandas(contenedor, tanda, ctx) {
   const cuentas = await contarPorTanda();
@@ -15,18 +15,19 @@ export async function pantallaTandas(contenedor, tanda, ctx) {
           autocomplete="off" maxlength="${LIMITES.maxNombreTanda}" required>
         <button class="primario">Crear tanda</button>
       </form>
-      <p class="tenue">${ctx.tandas.length} de ${LIMITES.maxTandas} tandas</p>
+      <p class="tenue">${ctx.tandas.length} de ${LIMITES.maxTandas} tandas que administras</p>
       ${ctx.tandas.map((t) => `
         <div class="tarjeta pad ${t.id === tanda.id ? "actual" : ""}">
           <div class="fila-tanda">
             <div>
               <b>${esc(t.nombre)}</b>
-              <div class="tenue">${cuentas[t.id] ?? 0} personas · ${dinero(t.cuota)} ${etiquetaFrecuencia(t.frecuencia).por} · inicia ${formatear(aFecha(t.inicio))}</div>
+              <div class="tenue">${cuentas[t.id] ?? 0} personas · ${dinero(t.cuota)} ${etiquetaFrecuencia(t.frecuencia).por} · inicia ${formatear(aFecha(t.inicio))}${t.codigo ? ` · código ${esc(t.codigo)}` : ""}</div>
             </div>
             ${t.id === tanda.id ? '<span class="chip sig">Actual</span>' : ""}
           </div>
           <div class="acciones acciones-tanda">
             <button class="primario" data-a="abrir" data-id="${esc(t.id)}">${t.id === tanda.id ? "Ver rondas" : "Abrir"}</button>
+            ${t.codigo ? `<button data-a="copiar" data-id="${esc(t.id)}">Código</button>` : ""}
             <button data-a="renombrar" data-id="${esc(t.id)}">Renombrar</button>
             <button class="peligro" data-a="eliminar" data-id="${esc(t.id)}">Eliminar</button>
           </div>
@@ -60,6 +61,8 @@ export async function pantallaTandas(contenedor, tanda, ctx) {
     try {
       if (boton.dataset.a === "abrir") {
         ctx.seleccionar(t.id, "rondas");
+      } else if (boton.dataset.a === "copiar" && t.codigo) {
+        copiarTexto(t.codigo, `Código ${t.codigo} copiado`);
       } else if (boton.dataset.a === "renombrar") {
         const texto = await pedirTexto({ titulo: "Renombrar tanda", valor: t.nombre, placeholder: "Nombre de la tanda" });
         if (texto === null) return; // canceló

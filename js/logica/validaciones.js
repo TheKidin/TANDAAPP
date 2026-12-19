@@ -105,3 +105,30 @@ export function validarPassword(texto) {
   if (!/[A-Za-z]/.test(p) || !/\d/.test(p)) return { ok: false, mensaje: "Usa al menos una letra y un número." };
   return { ok: true, valor: p };
 }
+
+// CLABE interbancaria en México: opcional; si se captura debe tener 18 dígitos.
+export function validarClabe(texto) {
+  const limpia = String(texto ?? "").replace(/\s+/g, "");
+  if (!limpia) return { ok: true, valor: null };
+  if (!/^\d{18}$/.test(limpia)) {
+    return { ok: false, mensaje: "La CLABE debe tener exactamente 18 dígitos." };
+  }
+  return { ok: true, valor: limpia };
+}
+
+export function validarTextoOpcional(texto, max = 60, etiqueta = "El campo") {
+  const limpio = String(texto ?? "").replace(/\s+/g, " ").trim();
+  if (!limpio) return { ok: true, valor: null };
+  if (limpio.length > max) {
+    return { ok: false, mensaje: `${etiqueta} no puede pasar de ${max} caracteres.` };
+  }
+  return { ok: true, valor: limpio };
+}
+
+export function validarCodigoTanda(texto) {
+  const codigo = String(texto ?? "").trim().toUpperCase();
+  if (!/^[A-Z0-9]{4,12}$/.test(codigo)) {
+    return { ok: false, mensaje: "Escribe el código de invitación de la tanda." };
+  }
+  return { ok: true, valor: codigo };
+}

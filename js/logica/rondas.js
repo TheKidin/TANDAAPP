@@ -1,11 +1,12 @@
 // Lógica pura de la tanda: solo cálculos. No toca la pantalla ni la base de datos.
 
 export const FRECUENCIAS = {
-  semanal: { nombre: "Semanal", por: "por semana", cada: "cada semana", nota: "Una ronda cada 7 días." },
-  quincenal: { nombre: "Quincenal", por: "por quincena", cada: "cada 15 y fin de mes", nota: "Las rondas siguen las quincenas del 15 y del último día del mes." },
-  mensual: { nombre: "Mensual", por: "por mes", cada: "cada mes", nota: "Una ronda cada mes, el mismo día de la fecha de inicio (o el último día si el mes es más corto)." },
+  semanal: { nombre: "Semanal", unidad: "Semana", por: "por semana", cada: "cada semana", nota: "Una ronda cada 7 días." },
+  quincenal: { nombre: "Quincenal", unidad: "Quincena", por: "por quincena", cada: "cada 15 y fin de mes", nota: "Las rondas siguen las quincenas del 15 y del último día del mes." },
+  mensual: { nombre: "Mensual", unidad: "Mes", por: "por mes", cada: "cada mes", nota: "Una ronda cada mes, el mismo día de la fecha de inicio (o el último día si el mes es más corto)." },
 };
 export const etiquetaFrecuencia = (f) => FRECUENCIAS[f] ?? FRECUENCIAS.quincenal;
+export const etiquetaPeriodo = (f, numero) => `${etiquetaFrecuencia(f).unidad} ${numero}`;
 
 export const aFecha = (texto) => {            // "2026-12-15" -> Date
   const [a, m, d] = texto.split("-").map(Number);
@@ -43,10 +44,23 @@ export function calcularRondas(tanda, personas) {
   const frecuencia = tanda.frecuencia ?? "quincenal";
   let fecha = inicio;
   return personas.map((persona, i) => {
-    const ronda = { numero: i + 1, persona, pago: fecha, llegada: sumarDias(fecha, tanda.dias_envio) };
+    const ronda = { numero: i + 1, persona, pago: fecha, llegada: sumarDias(fecha, tanda.dias_envio ?? 0) };
     fecha = siguienteFecha(fecha, frecuencia, inicio.getDate());
     return ronda;
   });
+}
+
+// Fechas para N rondas cuando solo conocemos el total de participantes (vista Participo).
+export function calcularFechasRondas(tanda, totalRondas) {
+  const inicio = aFecha(tanda.inicio);
+  const frecuencia = tanda.frecuencia ?? "quincenal";
+  let fecha = inicio;
+  const lista = [];
+  for (let i = 1; i <= totalRondas; i++) {
+    lista.push({ numero: i, pago: fecha, llegada: sumarDias(fecha, tanda.dias_envio ?? 0) });
+    fecha = siguienteFecha(fecha, frecuencia, inicio.getDate());
+  }
+  return lista;
 }
 
 export const pozo = (tanda, cuantasPersonas) => tanda.cuota * cuantasPersonas;

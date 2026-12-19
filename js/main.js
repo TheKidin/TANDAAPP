@@ -7,6 +7,7 @@ import { pantallaTandas } from "./ui/tandas.js";
 import { pantallaRondas } from "./ui/rondas.js";
 import { pantallaPersonas } from "./ui/personas.js";
 import { pantallaAjustes } from "./ui/ajustes.js";
+import { pantallaParticipo } from "./ui/participo.js";
 import { pantallaCuenta } from "./ui/cuenta.js";
 import { cargando, mostrarError, inicialDe } from "./util.js";
 
@@ -18,6 +19,8 @@ const PANTALLAS = [
     icono: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>' },
   { id: "personas", titulo: "Personas", mostrar: pantallaPersonas,
     icono: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.8a3.5 3.5 0 010 6.4M18 14.4c2.2.6 3.5 2.4 3.5 5.6"/>' },
+  { id: "participo", titulo: "Participo", mostrar: pantallaParticipo,
+    icono: '<path d="M16 3h5v5M21 3l-7 7M8 21H3v-5M3 21l7-7"/>' },
   { id: "ajustes", titulo: "Ajustes", mostrar: pantallaAjustes,
     icono: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>' },
 ];
@@ -64,6 +67,11 @@ const ctx = {
 
 async function ir(pantalla) {
   cerrarMenuPerfil();
+  actual.textContent = pantalla.id === "participo"
+    ? "Tandas donde participas"
+    : pantalla.id === "cuenta"
+      ? "Mi cuenta"
+      : (tanda ? tanda.nombre : "");
   // Cada pantalla pone sus propios eventos; aquí se limpian los de la anterior.
   vista.onclick = vista.onsubmit = vista.onchange = null;
   nav.querySelectorAll("button").forEach((b) => {

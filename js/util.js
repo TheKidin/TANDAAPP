@@ -10,6 +10,12 @@ export function esc(valor) {
     .replaceAll("'", "&#39;");
 }
 
+// Primera letra o dígito de un correo/nombre para mostrar en el avatar.
+export function inicialDe(texto) {
+  const match = String(texto ?? "").trim().match(/[\p{L}\p{N}]/u);
+  return match ? match[0].toUpperCase() : "?";
+}
+
 // Esqueleto de carga: recuadros con brillo mientras llegan los datos.
 export function cargando(contenedor) {
   const tarjeta = `

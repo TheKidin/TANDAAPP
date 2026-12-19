@@ -1,18 +1,10 @@
-// Pantalla Ajustes: datos de la tanda (con validación) y cuenta.
+// Pantalla Ajustes: configuración de la tanda actual (con validación).
 import { actualizarTanda } from "../api/tandas.js";
-import { obtenerUsuario, eliminarCuenta } from "../api/cliente.js";
 import { validarCuota, validarEnvio, validarFecha, validarFrecuencia, validarTope, LIMITES } from "../logica/validaciones.js";
 import { FRECUENCIAS, etiquetaFrecuencia } from "../logica/rondas.js";
-import { esc, pedirTexto, notificar } from "../util.js";
+import { esc } from "../util.js";
 
-export async function pantallaAjustes(contenedor, tanda, ctx) {
-  let correo = "";
-  try {
-    correo = (await obtenerUsuario()).email ?? "";
-  } catch {
-    // sin conexión: la sección de cuenta se muestra sin correo
-  }
-
+export async function pantallaAjustes(contenedor, tanda) {
   const opciones = Object.entries(FRECUENCIAS)
     .map(([clave, f]) => `<option value="${clave}" ${clave === (tanda.frecuencia ?? "quincenal") ? "selected" : ""}>${f.nombre}</option>`)
     .join("");
@@ -30,14 +22,6 @@ export async function pantallaAjustes(contenedor, tanda, ctx) {
       <label>Días que tarda en llegar el pedido
         <input id="envio" type="number" inputmode="numeric" min="0" max="${LIMITES.maxEnvio}" step="1" value="${esc(tanda.dias_envio)}"></label>
       <p class="tenue izq" id="estado">${esc(etiquetaFrecuencia(tanda.frecuencia).nota)} Los cambios se guardan solos.</p>
-    </div>
-    <div class="tarjeta pad">
-      <h2>Cuenta</h2>
-      <p class="tenue izq">${esc(correo)}</p>
-      <div class="acciones acciones-tanda">
-        <a class="btn-texto" href="privacidad.html">Política de privacidad</a>
-        <button class="peligro" id="eliminar-cuenta">Eliminar mi cuenta</button>
-      </div>
     </div>`;
 
   contenedor.onchange = async () => {
@@ -67,25 +51,6 @@ export async function pantallaAjustes(contenedor, tanda, ctx) {
       estado.textContent = "Guardado. " + etiquetaFrecuencia(tanda.frecuencia).nota;
     } catch (err) {
       estado.textContent = "No se pudo guardar: " + err.message;
-    }
-  };
-
-  contenedor.onclick = async (e) => {
-    if (!e.target.closest("#eliminar-cuenta")) return;
-    const texto = await pedirTexto({
-      titulo: "Eliminar mi cuenta",
-      mensaje: "Se borrarán tu cuenta y todas tus tandas, personas y pagos. No se puede deshacer. Escribe ELIMINAR para confirmar.",
-      placeholder: "ELIMINAR",
-      textoAceptar: "Eliminar cuenta",
-    });
-    if (texto === null) return;
-    if (texto.trim().toUpperCase() !== "ELIMINAR") return notificar("No se eliminó: la palabra no coincide.");
-    try {
-      await eliminarCuenta();
-      notificar("Tu cuenta fue eliminada");
-      ctx.salir(); // vuelve a la pantalla de acceso
-    } catch (err) {
-      notificar("No se pudo eliminar: " + err.message);
     }
   };
 }

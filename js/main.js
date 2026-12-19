@@ -1,5 +1,5 @@
 // Punto de entrada: decide si mostrar el login o la app, y arma la navegación.
-import { restaurarSesion, cerrarSesion } from "./api/cliente.js";
+import { restaurarSesion, cerrarSesion, obtenerUsuario } from "./api/cliente.js";
 import * as repoTandas from "./api/tandas.js";
 import { proximaQuincena } from "./logica/rondas.js";
 import { mostrarLogin } from "./ui/login.js";
@@ -7,7 +7,8 @@ import { pantallaTandas } from "./ui/tandas.js";
 import { pantallaRondas } from "./ui/rondas.js";
 import { pantallaPersonas } from "./ui/personas.js";
 import { pantallaAjustes } from "./ui/ajustes.js";
-import { cargando, mostrarError } from "./util.js";
+import { pantallaCuenta } from "./ui/cuenta.js";
+import { cargando, mostrarError, inicialDe } from "./util.js";
 
 // Registro de pantallas: para agregar una nueva, solo se suma una entrada aquí.
 const PANTALLAS = [
@@ -20,6 +21,7 @@ const PANTALLAS = [
   { id: "ajustes", titulo: "Ajustes", mostrar: pantallaAjustes,
     icono: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>' },
 ];
+const PANTALLA_CUENTA = { id: "cuenta", titulo: "Cuenta", mostrar: pantallaCuenta };
 
 const LLAVE_ACTUAL = "tanda.actual"; // solo guarda el id de la última tanda abierta
 
@@ -27,11 +29,28 @@ const vista = document.getElementById("vista");
 const nav = document.getElementById("nav");
 const salir = document.getElementById("salir");
 const actual = document.getElementById("actual");
+const menuPerfil = document.getElementById("menu-perfil");
+const avatar = document.getElementById("avatar");
+const desplegablePerfil = document.getElementById("desplegable-perfil");
+const perfilCorreo = document.getElementById("perfil-correo");
 let tanda = null;
+
+function cerrarMenuPerfil() {
+  desplegablePerfil.hidden = true;
+  avatar.setAttribute("aria-expanded", "false");
+}
+
+function pintarPerfil(usuario) {
+  const correo = usuario?.email ?? "";
+  avatar.textContent = inicialDe(correo);
+  perfilCorreo.textContent = correo || "Mi cuenta";
+  perfilCorreo.hidden = !correo;
+}
 
 // Lo que las pantallas pueden usar para cambiar de tanda o de pantalla.
 const ctx = {
   tandas: [],
+  usuario: null,
   seleccionar(id, destino = "rondas") {
     tanda = ctx.tandas.find((t) => t.id === id) ?? ctx.tandas[0];
     try { localStorage.setItem(LLAVE_ACTUAL, tanda.id); } catch { /* sin almacenamiento */ }
@@ -44,6 +63,7 @@ const ctx = {
 };
 
 async function ir(pantalla) {
+  cerrarMenuPerfil();
   // Cada pantalla pone sus propios eventos; aquí se limpian los de la anterior.
   vista.onclick = vista.onsubmit = vista.onchange = null;
   nav.querySelectorAll("button").forEach((b) => {
@@ -70,15 +90,48 @@ function armarNav() {
   };
 }
 
+avatar.onclick = () => {
+  const abrir = desplegablePerfil.hidden;
+  desplegablePerfil.hidden = !abrir;
+  avatar.setAttribute("aria-expanded", String(abrir));
+};
+
+desplegablePerfil.onclick = (e) => {
+  const accion = e.target.closest("button[data-perfil]")?.dataset.perfil;
+  if (accion === "cuenta") ir(PANTALLA_CUENTA);
+  else if (accion === "salir") ctx.salir();
+};
+
+document.addEventListener("click", (e) => {
+  if (!desplegablePerfil.hidden && !menuPerfil.contains(e.target)) {
+    cerrarMenuPerfil();
+  }
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !desplegablePerfil.hidden) {
+    cerrarMenuPerfil();
+    avatar.focus();
+  }
+});
+
 async function iniciar() {
   window.appLista = true;   // avisa a la red de seguridad del index.html que los módulos sí cargaron
+  cerrarMenuPerfil();
+  menuPerfil.hidden = true;
   nav.hidden = true;
   salir.hidden = true;
   actual.textContent = "";
+  ctx.usuario = null;
   cargando(vista);
   try {
     if (!(await restaurarSesion())) return mostrarLogin(vista, iniciar);
-    ctx.tandas = await repoTandas.listar();
+    const [tandas, usuario] = await Promise.all([
+      repoTandas.listar(),
+      obtenerUsuario().catch(() => null),
+    ]);
+    ctx.tandas = tandas;
+    ctx.usuario = usuario;
     if (!ctx.tandas.length) {
       ctx.tandas.push(await repoTandas.crear("Mi primera tanda", proximaQuincena()));
     }
@@ -89,13 +142,16 @@ async function iniciar() {
   try { guardada = localStorage.getItem(LLAVE_ACTUAL); } catch { /* sin almacenamiento */ }
   tanda = ctx.tandas.find((t) => t.id === guardada) ?? ctx.tandas[0];
   ctx.actualizarEncabezado();
+  pintarPerfil(ctx.usuario);
   armarNav();
+  menuPerfil.hidden = false;
   nav.hidden = false;
   salir.hidden = false;
   ir(PANTALLAS.find((p) => p.id === "rondas"));
 }
 
 ctx.salir = async () => {
+  cerrarMenuPerfil();
   try { localStorage.removeItem(LLAVE_ACTUAL); } catch { /* sin almacenamiento */ }
   await cerrarSesion();
   iniciar();

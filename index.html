@@ -13,6 +13,14 @@
 </head>
 <body>
   <header>
+    <div class="menu-perfil" id="menu-perfil" hidden>
+      <button id="avatar" class="avatar" type="button" aria-label="Menú de cuenta" aria-expanded="false" aria-controls="desplegable-perfil">?</button>
+      <div id="desplegable-perfil" class="desplegable-perfil" role="menu" hidden>
+        <p class="desplegable-correo" id="perfil-correo"></p>
+        <button type="button" role="menuitem" data-perfil="cuenta">Cuenta</button>
+        <button type="button" role="menuitem" class="peligro" data-perfil="salir">Cerrar sesión</button>
+      </div>
+    </div>
     <h1>Tandas</h1>
     <p class="tenue" id="actual"></p>
     <button id="salir" hidden>Salir</button>

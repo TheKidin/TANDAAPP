@@ -134,7 +134,10 @@ export async function pedirRecuperacion(email) {
 }
 
 export async function cambiarPassword(nueva) {
-  const { res } = await enviarAuth("/auth/v1/user", "PUT", { password: nueva }, sesion?.access_token);
+  let { res } = await enviarAuth("/auth/v1/user", "PUT", { password: nueva }, sesion?.access_token);
+  if (res.status === 401 && (await renovar())) {
+    ({ res } = await enviarAuth("/auth/v1/user", "PUT", { password: nueva }, sesion.access_token));
+  }
   if (!res.ok) throw errorDe(res, "No se pudo cambiar la contraseña. Puede ser igual a la anterior o no cumplir los requisitos.");
 }
 

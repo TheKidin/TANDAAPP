@@ -23,12 +23,12 @@ body {
   padding-bottom: 84px;
 }
 
-/* Encabezado y botón Salir */
+/* Encabezado, menú de perfil y botón Salir */
 header {
   position: relative;
   max-width: 560px;
   margin: 0 auto;
-  padding: 24px 16px 10px;
+  padding: 24px 68px 10px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -52,6 +52,67 @@ h2 {
   right: 16px;
   padding: 7px 12px;
   font-size: 13px;
+}
+
+.menu-perfil {
+  position: absolute;
+  top: 18px;
+  left: 16px;
+  z-index: 200;
+}
+
+button.avatar {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--dorado);
+  background: var(--tarjeta);
+  color: var(--dorado);
+  font: 700 15px Lato, sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.desplegable-perfil {
+  position: absolute;
+  top: 46px;
+  left: 0;
+  min-width: 200px;
+  max-width: 260px;
+  background: var(--tarjeta);
+  border: 1px solid var(--linea);
+  border-radius: 14px;
+  padding: 6px;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55);
+  text-align: left;
+  animation: aparecer 0.14s ease-out;
+}
+
+.desplegable-correo {
+  margin: 0;
+  padding: 8px 10px;
+  font-size: 12px;
+  color: var(--tenue);
+  border-bottom: 1px solid var(--linea);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.desplegable-perfil button {
+  width: 100%;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  text-align: left;
+  padding: 9px 10px;
+  font-size: 14px;
+}
+
+.desplegable-perfil button:hover {
+  background: rgba(255, 255, 255, 0.04);
 }
 
 /* Contenedor principal y tarjetas */
@@ -568,4 +629,40 @@ button.texto {
 
 .pagina a {
   color: var(--dorado);
+}
+
+/* Pantalla Cuenta */
+.cuenta-perfil {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.avatar-grande {
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  border: 1px solid var(--dorado);
+  background: var(--fondo);
+  color: var(--dorado);
+  font: 700 22px Lato, sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cuenta-datos {
+  min-width: 0;
+  flex: 1;
+}
+
+.cuenta-correo {
+  font-weight: 700;
+  word-break: break-word;
+}
+
+.cuenta-datos .tenue {
+  margin: 2px 0 0;
+  text-align: left;
 }
